@@ -7,5 +7,10 @@ class NetBoxCompactRackSpaceConfig(PluginConfig):
     version = '0.1'
     base_url = 'compact-rackspace'
     default_settings = {}
+    
+    def ready(self):
+        super().ready()
+        # Этот импорт регистрирует наш виджет в NetBox
+        from . import widgets
 
 config = NetBoxCompactRackSpaceConfig
