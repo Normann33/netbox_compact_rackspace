@@ -51,7 +51,7 @@
   .widget-grid-box .mini-unit-status { flex-grow: 1; height: 100%; display: block; }
 </style>
 <div class="p-2"
-     hx-get="{% url 'plugins:netbox_compact_rackspace:dashboard' %}?site={{ site_slug }}&location={{ location_id }}"
+     hx-get="{% url 'plugins:netbox_compact_rackspace:compact_rackspace' %}?site={{ site_slug }}&location={{ location_id }}"
      hx-trigger="every 20s, visibilitychange[document.visibilityState=='visible'] from:document"
      hx-swap="innerHTML">
     {% include 'netbox_compact_rackspace/partials/matrix.html' %}
