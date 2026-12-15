@@ -1,0 +1,4 @@
+import re
+path = '/home/normann/Code/netbox_compact_rackspace/netbox_compact_rackspace/templates/netbox_compact_rackspace/widget.html'
+css = re.search(r'<style>.*?</style>', open(path).read(), re.S).group(0)
+open(path, 'w').write(css + '\n' + open(path.replace('widget.html', 'dashboard.html')).read().split('<!-- Блок интерактивных фильтров Сверху -->')[1].replace('{% endblock %}', '').replace('hx-get=""', 'hx-get="{% url \'plugins:netbox_compact_rackspace:compact_rackspace\' %}"'))

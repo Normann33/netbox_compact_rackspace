@@ -44,17 +44,42 @@
         align-items: center;
     }
 </style>
-<style>
-  .widget-grid-box { display: flex; flex-wrap: wrap; gap: 8px; }
-  .widget-grid-box .mini-rack-card { width: 58px; border: 1px solid #ccc; border-radius: 4px; background: #fff; }
-  .widget-grid-box .mini-unit-row { display: flex; height: 4px; }
-  .widget-grid-box .mini-unit-status { flex-grow: 1; height: 100%; display: block; }
-</style>
-<div class="p-2"
-     hx-get="{% url 'plugins:netbox_compact_rackspace:compact_rackspace' %}?site={{ site_slug }}&location={{ location_id }}"
-     hx-trigger="every 20s, visibilitychange[document.visibilityState=='visible'] from:document"
-     hx-swap="innerHTML">
-    {% include 'netbox_compact_rackspace/partials/matrix.html' %}
-</div>
 
+    <div class="rackspace-filter-bar">
+        <form method="get" action="" class="form row align-items-end" id="rackspace-filter-form">
+            <div class="form-group col-md-4 mb-2">
+                <label for="site" class="form-label font-weight-bold mb-1">Площадка</label>
+                <!-- onchange="this.form.submit()" отправляет форму мгновенно при выборе кликом -->
+                <select name="site" id="site" class="rackspace-filter-select" onchange="document.getElementById('rackspace-filter-form').submit();">
+                    <option value="">--- Все площадки ---</option>
+                    {% for s in all_sites %}
+                        <option value="{{ s.slug }}" {% if selected_site == s.slug %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group col-md-4 mb-2">
+                <label for="location" class="form-label font-weight-bold mb-1">Локация</label>
+                <select name="location" id="location" class="rackspace-filter-select" onchange="document.getElementById('rackspace-filter-form').submit();">
+                    <option value="">--- Все локации ---</option>
+                    {% for l in all_locations %}
+                        <option value="{{ l.id }}" {% if selected_location == l.id|stringformat:"s" %}selected{% endif %}>{{ l.name }} ({{ l.site.name }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group col-md-4 mb-2 text-end text-md-start">
+                <a href="." class="btn btn-outline-secondary rackspace-btn-align"><i class="mdi mdi-close"></i> Сбросить фильтры</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Основная сетка дашборда -->
+    <div id="rackspace-matrix-wrapper"
+        hx-get="{% url 'plugins:netbox_compact_rackspace:compact_rackspace' %}"
+        hx-trigger="every 15s, visibilitychange[document.visibilityState=='visible'] from:document"
+        hx-include="#rackspace-filter-form"
+        hx-swap="innerHTML">
+        {% include 'netbox_compact_rackspace/partials/matrix.html' %}
+    </div>
+
+</div>
 
