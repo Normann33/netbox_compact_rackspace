@@ -1,9 +1,38 @@
-{% for u in rack.units %}
-<div class="slot-line" title="{{ u.u_num }}U: {% if u.is_occupied %}{{ u.device_name }}{% else %}Свободно{% endif %}">
-  {% if u.is_occupied %}
-    <a href="{{ u.device_url }}" target="_blank" class="slot-fill slot-busy"></a>
-  {% else %}
-    <div class="slot-fill slot-open"></div>
-  {% endif %}
-</div>
-{% endfor %}
+<!-- Основная сетка дашборда -->
+    {% for site in grouped_data %}
+        <h4 class="rackspace-site-title"><i class="mdi mdi-web"></i> Площадка: {{ site.name }}</h4>
+
+        {% for loc in site.locations %}
+            <div class="rackspace-loc-title"><i class="mdi mdi-map-marker"></i> Локация: {{ loc.name }}</div>
+
+            <div class="rack-matrix-container">
+                {% for rack in loc.racks %}
+                    <div class="mini-rack-card">
+                        <a href="/dcim/racks/{{ rack.id }}/" class="mini-rack-header" style="background-color: {{ rack.header_color }};" title="{{ rack.name }} (Занято: {{ rack.utilization }}%)">
+                            <div class="mini-rack-name">{{ rack.name }}</div>
+                            <div class="mini-rack-pct">{{ rack.utilization }}%</div>
+                        </a>
+
+                        <div class="mini-rack-body">
+                            {% for u in rack.units %}
+                                <div class="mini-unit-row" title="{{ u.u_num }}U: {% if u.is_occupied %}{{ u.device_name }}{% else %}Свободно{% endif %}">
+                                    {% if u.is_occupied %}
+                                        <a href="{{ u.device_url }}" target="_blank" class="mini-unit-status u-state-occupied"></a>
+                                    {% else %}
+                                        <div class="mini-unit-status u-state-free"></div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                    </div>
+                {% empty %}
+                    <p class="text-muted ps-3">В этой локации нет стоек.</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+    {% empty %}
+        <div class="alert alert-info mt-4">Нет данных для отображения по выбранным фильтрам.</div>
+    {% endfor %}
+
+
