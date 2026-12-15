@@ -1,4 +1,43 @@
 import re
-path = '/home/normann/Code/netbox_compact_rackspace/netbox_compact_rackspace/templates/netbox_compact_rackspace/widget.html'
-css = re.search(r'<style>.*?</style>', open(path).read(), re.S).group(0)
-open(path, 'w').write(css + '\n' + open(path.replace('widget.html', 'dashboard.html')).read().split('<!-- Блок интерактивных фильтров Сверху -->')[1].replace('{% endblock %}', '').replace('hx-get=""', 'hx-get="{% url \'plugins:netbox_compact_rackspace:compact_rackspace\' %}"'))
+base = '/home/normann/Code/netbox_compact_rackspace/netbox_compact_rackspace'
+
+# 1. Обновляем views.py
+vp = base + '/views.py'
+vtxt = open(vp).read()
+vtxt = vtxt.replace(
+    'if selected_site_slug:\n        all_locations = all_locations.filter(site__slug=selected_site_slug)',
+    'if selected_site_slug:\n        all_locations = all_locations.filter(site__slug=selected_site_slug)\n        if selected_location_id and not all_locations.filter(id=selected_location_id).exists():\n            selected_location_id = None'
+)
+old_tpl = '''        template_name = (
+            'netbox_compact_rackspace/partials/matrix.html'
+            if request.headers.get('HX-Request')
+            else 'netbox_compact_rackspace/dashboard.html'
+        )'''
+new_tpl = '''        widget_id = request.GET.get('widget_id')
+        if widget_id:
+            context['widget_id'] = widget_id
+            template_name = 'netbox_compact_rackspace/partials/widget_body.html'
+        elif request.headers.get('HX-Request'):
+            template_name = 'netbox_compact_rackspace/partials/matrix.html'
+        else:
+            template_name = 'netbox_compact_rackspace/dashboard.html' '''
+assert old_tpl in vtxt, 'Template block not found in views.py'
+open(vp, 'w').write(vtxt.replace(old_tpl, new_tpl))
+
+# 2. Собираем partials/widget_body.html из формы dashboard.html
+dash = open(base + '/templates/netbox_compact_rackspace/dashboard.html').read()
+form = re.search(r'<form[^>]*id=\"rackspace-filter-form\"[^>]*>.*?</form>', dash, re.S).group(0)
+u = "{% url 'plugins:netbox_compact_rackspace:compact_rackspace' %}"
+form = re.sub(r'onchange=\"[^\"]*\"', '', form)
+form = form.replace('id=\"rackspace-filter-form\"', 'id=\"w-f-{{ widget_id }}\" hx-get=\"' + u + '?widget_id={{ widget_id }}\" hx-trigger=\"change\" hx-target=\"#w-body-{{ widget_id }}\" hx-swap=\"innerHTML\"')
+form = form.replace('href=\".\"', 'href=\"#\" hx-get=\"' + u + '?widget_id={{ widget_id }}\" hx-target=\"#w-body-{{ widget_id }}\" hx-swap=\"innerHTML\"')
+
+body = '<div class=\"rackspace-filter-bar mb-2\">' + form + '</div>\n'
+body += '<div id=\"w-grid-{{ widget_id }}\" hx-get=\"' + u + '\" hx-trigger=\"every 20s, visibilitychange[document.visibilityState==\'visible\'] from:document\" hx-include=\"#w-f-{{ widget_id }}\" hx-swap=\"innerHTML\">{% include \'netbox_compact_rackspace/partials/matrix.html\' %}</div>\n'
+open(base + '/templates/netbox_compact_rackspace/partials/widget_body.html', 'w').write(body)
+
+# 3. Обновляем widget.html
+wp = base + '/templates/netbox_compact_rackspace/widget.html'
+css = re.search(r'<style>.*?</style>', open(wp).read(), re.S).group(0)
+open(wp, 'w').write(css + '\n<div class=\"p-2\" id=\"w-body-{{ widget.id }}\">{% include \'netbox_compact_rackspace/partials/widget_body.html\' with widget_id=widget.id %}</div>\n')
+print('OK')

@@ -54,6 +54,8 @@ def collect_matrix_context(selected_site_slug=None, selected_location_id=None):
     all_locations = Location.objects.filter(racks__isnull=False).distinct().order_by('name')
     if selected_site_slug:
         all_locations = all_locations.filter(site__slug=selected_site_slug)
+        if selected_location_id and not all_locations.filter(id=selected_location_id).exists():
+            selected_location_id = None
 
     sites_query = Site.objects.filter(racks__isnull=False).distinct().order_by('name')
     if selected_site_slug:
@@ -123,9 +125,12 @@ class CompactRackSpaceView(PermissionRequiredMixin, View):
             selected_site_slug=request.GET.get('site'),
             selected_location_id=request.GET.get('location'),
         )
-        template_name = (
-            'netbox_compact_rackspace/partials/matrix.html'
-            if request.headers.get('HX-Request')
-            else 'netbox_compact_rackspace/dashboard.html'
-        )
+        widget_id = request.GET.get('widget_id')
+        if widget_id:
+            context['widget_id'] = widget_id
+            template_name = 'netbox_compact_rackspace/partials/widget_body.html'
+        elif request.headers.get('HX-Request'):
+            template_name = 'netbox_compact_rackspace/partials/matrix.html'
+        else:
+            template_name = 'netbox_compact_rackspace/dashboard.html' 
         return render(request, template_name, context)

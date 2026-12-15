@@ -44,42 +44,4 @@
         align-items: center;
     }
 </style>
-
-    <div class="rackspace-filter-bar">
-        <form method="get" action="" class="form row align-items-end" id="rackspace-filter-form" hx-get="{% url 'plugins:netbox_compact_rackspace:compact_rackspace' %}" hx-trigger="change" hx-target="#w-grid-{{ widget.id }}" hx-include="this">
-            <div class="form-group col-md-4 mb-2">
-                <label for="site" class="form-label font-weight-bold mb-1">Площадка</label>
-                <!--  отправляет форму мгновенно при выборе кликом -->
-                <select name="site" id="site" class="rackspace-filter-select" >
-                    <option value="">--- Все площадки ---</option>
-                    {% for s in all_sites %}
-                        <option value="{{ s.slug }}" {% if selected_site == s.slug %}selected{% endif %}>{{ s.name }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="form-group col-md-4 mb-2">
-                <label for="location" class="form-label font-weight-bold mb-1">Локация</label>
-                <select name="location" id="location" class="rackspace-filter-select" >
-                    <option value="">--- Все локации ---</option>
-                    {% for l in all_locations %}
-                        <option value="{{ l.id }}" {% if selected_location == l.id|stringformat:"s" %}selected{% endif %}>{{ l.name }} ({{ l.site.name }})</option>
-                    {% endfor %}
-                </select>
-            </div>
-            <div class="form-group col-md-4 mb-2 text-end text-md-start">
-                <a href="#" hx-get="{% url 'plugins:netbox_compact_rackspace:compact_rackspace' %}" hx-target="#w-grid-{{ widget.id }}" onclick="this.closest('form').reset(); return false;" class="btn btn-outline-secondary rackspace-btn-align"><i class="mdi mdi-close"></i> Сбросить фильтры</a>
-            </div>
-        </form>
-    </div>
-
-    <!-- Основная сетка дашборда -->
-    <div id="w-grid-{{ widget.id }}"
-        hx-get="{% url 'plugins:netbox_compact_rackspace:compact_rackspace' %}"
-        hx-trigger="every 15s, visibilitychange[document.visibilityState=='visible'] from:document"
-        hx-include="#rackspace-filter-form"
-        hx-swap="innerHTML">
-        {% include 'netbox_compact_rackspace/partials/matrix.html' %}
-    </div>
-
-</div>
-
+<div class="p-2" id="w-body-{{ widget.id }}">{% include 'netbox_compact_rackspace/partials/widget_body.html' with widget_id=widget.id %}</div>
