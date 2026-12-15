@@ -22,12 +22,16 @@ def build_rack_cards(racks):
         slots = []
         for u in range(total_u, 0, -1):
             dev = slot_map.get(u)
+            above_dev = slot_map.get(u + 1)
+            is_same_above = bool(dev and above_dev and dev.pk == above_dev.pk)
             slots.append({
                 'u_num': u,
                 'is_occupied': bool(dev),
+                'is_same_above': is_same_above,
                 'device_name': dev.name if dev else '',
                 'device_url': f'/dcim/devices/{dev.pk}/' if dev else '',
             })
+
 
         used_u = sum(1 for s in slots if s['is_occupied'])
         pct = int((used_u / total_u) * 100) if total_u > 0 else 0

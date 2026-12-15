@@ -13,8 +13,10 @@
     .mini-rack-name { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mini-rack-pct { font-size: 9px; font-weight: normal; opacity: 0.8; }
     
-    .mini-rack-body { padding: 2px; display: flex; flex-direction: column; gap: 1px; background-color: #ebebeb; }
-    .mini-unit-row { display: flex; height: 4px; border-radius: 1px; overflow: hidden; }
+    .mini-rack-body { padding: 2px; display: flex; flex-direction: column; background-color: #ebebeb; }
+    .mini-unit-row { display: flex; height: 4px; margin-top: 1px; }
+    .mini-unit-row:first-child, .mini-unit-row.u-cont { margin-top: 0; height: 5px; }
+
     .mini-unit-status { flex-grow: 1; height: 100%; display: block}
     
     .u-state-free { background-color: #a8e6cf; }
