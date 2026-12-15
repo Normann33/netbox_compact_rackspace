@@ -11,6 +11,6 @@ class NetBoxCompactRackSpaceConfig(PluginConfig):
     def ready(self):
         super().ready()
         # Этот импорт регистрирует наш виджет в NetBox
-        from . import widgets
+        from . import dashboard
 
 config = NetBoxCompactRackSpaceConfig

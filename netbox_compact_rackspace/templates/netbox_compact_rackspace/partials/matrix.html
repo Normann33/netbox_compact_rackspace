@@ -1,0 +1,9 @@
+{% for u in rack.units %}
+<div class="slot-line" title="{{ u.u_num }}U: {% if u.is_occupied %}{{ u.device_name }}{% else %}Свободно{% endif %}">
+  {% if u.is_occupied %}
+    <a href="{{ u.device_url }}" target="_blank" class="slot-fill slot-busy"></a>
+  {% else %}
+    <div class="slot-fill slot-open"></div>
+  {% endif %}
+</div>
+{% endfor %}

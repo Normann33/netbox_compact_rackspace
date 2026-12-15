@@ -15,7 +15,7 @@
     
     .mini-rack-body { padding: 2px; display: flex; flex-direction: column; gap: 1px; background-color: #ebebeb; }
     .mini-unit-row { display: flex; height: 4px; border-radius: 1px; overflow: hidden; }
-    .mini-unit-status { flex-grow: 1; height: 100%; }
+    .mini-unit-status { flex-grow: 1; height: 100%; display: block}
     
     .u-state-free { background-color: #a8e6cf; }
     .u-state-occupied { background-color: #1d7a46; }
@@ -80,40 +80,13 @@
     </div>
 
     <!-- Основная сетка дашборда -->
-    {% for site in grouped_data %}
-        <h4 class="rackspace-site-title"><i class="mdi mdi-web"></i> Площадка: {{ site.name }}</h4>
-        
-        {% for loc in site.locations %}
-            <div class="rackspace-loc-title"><i class="mdi mdi-map-marker"></i> Локация: {{ loc.name }}</div>
-            
-            <div class="rack-matrix-container">
-                {% for rack in loc.racks %}
-                    <div class="mini-rack-card">
-                        <a href="/dcim/racks/{{ rack.id }}/" class="mini-rack-header" style="background-color: {{ rack.header_color }};" title="{{ rack.name }} (Занято: {{ rack.utilization }}%)">
-                            <div class="mini-rack-name">{{ rack.name }}</div>
-                            <div class="mini-rack-pct">{{ rack.utilization }}%</div>
-                        </a>
-                        
-                        <div class="mini-rack-body">
-                            {% for u in rack.units %}
-                                <div class="mini-unit-row" title="{{ u.u_num }}U: {% if u.is_occupied %}{{ u.device_name }}{% else %}Свободно{% endif %}">
-                                    {% if u.is_occupied %}
-                                        <div class="mini-unit-status u-state-occupied"></div>
-                                    {% else %}
-                                        <div class="mini-unit-status u-state-free"></div>
-                                    
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                {% empty %}
-                    <p class="text-muted ps-3">В этой локации нет стоек.</p>
-                {% endfor %}
-            </div>
-        {% endfor %}
-    {% empty %}
-        <div class="alert alert-info mt-4">Нет данных для отображения по выбранным фильтрам.</div>
-    {% endfor %}
+    <div id="rackspace-matrix-wrapper"
+        hx-get=""
+        hx-trigger="every 15s, visibilitychange[document.visibilityState=='visible'] from:document"
+        hx-include="#rackspace-filter-form"
+        hx-swap="innerHTML">
+        {% include 'netbox_compact_rackspace/partials/matrix.html' %}
+    </div>
+
 </div>
 {% endblock %}
